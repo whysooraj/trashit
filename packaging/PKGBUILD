@@ -1,0 +1,41 @@
+# Maintainer: whysooraj <https://github.com/whysooraj/trashit>
+pkgname=trashit
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Multi-source Linux package inventory and safe cleanup TUI"
+arch=('x86_64')
+url="https://github.com/whysooraj/trashit"
+license=('MIT')
+depends=('gcc-libs')
+makedepends=('cargo')
+optdepends=(
+  'flatpak: scan Flatpak applications'
+  'python-pipx: scan pipx-installed tools'
+  'npm: scan global npm packages'
+  'wl-clipboard: copy generated remove commands on Wayland'
+  'xclip: copy generated remove commands on X11'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+# Template placeholder only: never publish this PKGBUILD with 'SKIP'.
+# Replace with the exact SHA256 checksum of the tagged release tarball (e.g. via `updpkgsums`).
+sha256sums=('SKIP')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --release --locked
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}
